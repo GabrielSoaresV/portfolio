@@ -44,6 +44,16 @@
   align-items: center;
 }
 
+@media (min-width: 901px) {
+  .header-nav {
+    gap: clamp(16px, 2vw, 28px);
+    padding: 10px clamp(18px, 2vw, 26px);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}
+
 .header-nav a {
   font-size: 0.9rem;
   color: #94a3b8;
