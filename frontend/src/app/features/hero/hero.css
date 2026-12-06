@@ -12,7 +12,7 @@
 .hero-bg {
   position: absolute;
   inset: 0;
-  background-image: url('https://images.pexels.com/photos/546819/pexels-photo-546819.jpeg?auto=compress&cs=tinysrgb&w=1920');
+  
   background-size: cover;
   background-position: center;
   opacity: 0.35;

@@ -5,8 +5,12 @@
       <h2 class="section-title animate-fade-in-up delay-1">Minhas Stacks</h2>
       <p class="section-desc animate-fade-in-up delay-2">As ferramentas e tecnologias que utilizo para construir soluções robustas.</p>
     </div>
-    <div class="stacks-grid" [class.collapsed]="!expandido">
-      <div class="stack-card animate-fade-in-up" *ngFor="let stack of stacks; let i = index" [style.animationDelay]="(i * 0.1 + 0.3) + 's'">
+    <div class="stacks-carousel-shell">
+      <button class="stack-carousel-control prev" type="button" aria-label="Stacks anteriores" (click)="moveStackCarousel(-1)">‹</button>
+      <button class="stack-carousel-control next" type="button" aria-label="Próximas stacks" (click)="moveStackCarousel(1)">›</button>
+      <div #stacksCarousel class="stacks-carousel" [class.collapsed]="!expandido" role="region" aria-label="Carrossel de tecnologias">
+      <div class="stack-card reflective-card holo-card tilt-card" *ngFor="let stack of carouselStacks; let i = index" [style.--orbit-angle]="(i * (360 / carouselStacks.length)) + 'deg'" [style.animationDelay]="(i * 0.1 + 0.3) + 's'" (pointermove)="onCardMove($event)" (pointerleave)="onCardLeave($event)">
+        <div class="stack-card-container">
         <a class="details-button" [routerLink]="['/stacks', stack.slug]" [queryParams]="{ tecnologia: stack.slug === 'backend' ? 'java' : null }" [attr.aria-label]="'Ver detalhes de ' + stack.name">
           <span>Ver detalhes</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -64,7 +68,9 @@
           Explorar stack
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
+        </div>
       </div>
+    </div>
     </div>
 
     <div class="mobile-toggle" (click)="toggle()">

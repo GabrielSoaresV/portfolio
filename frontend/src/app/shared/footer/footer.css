@@ -1,22 +1,33 @@
 .footer {
   position: relative;
   padding: 0 0 24px;
-  background: #08080f;
+  background: #ffffff;
+  color: #651424;
   border-top: 1px solid rgba(255, 255, 255, 0.04);
 }
 
 .footer-top-wave {
   position: absolute;
-  top: -119px;
+  top: -99px;
   left: 0;
   width: 100%;
   line-height: 0;
   overflow: hidden;
+  z-index: 1;
 }
 
 .footer-top-wave svg {
-  width: 100%;
+  display: block;
+  width: 110%;
   height: 120px;
+  margin-left: -5%;
+  transform-origin: center bottom;
+  animation: footerWave 8s ease-in-out infinite;
+}
+
+@keyframes footerWave {
+  0%, 100% { transform: translateX(-2%) scaleX(1.02); }
+  50% { transform: translateX(2%) scaleX(1.02); }
 }
 
 .container {
@@ -54,7 +65,7 @@
 
 .footer-desc {
   font-size: 0.95rem;
-  color: #64748b;
+  color: #651424;
   line-height: 1.7;
   margin-bottom: 24px;
 }
@@ -71,19 +82,19 @@
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  color: #94a3b8;
+  background: rgba(101, 20, 36, 0.06);
+  border: 1px solid rgba(101, 20, 36, 0.18);
+  color: #651424;
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   text-decoration: none;
 }
 
 .footer-social:hover {
-  background: rgba(59, 130, 246, 0.1);
-  border-color: rgba(59, 130, 246, 0.25);
-  color: #60a5fa;
+  background: rgba(255, 88, 37, 0.12);
+  border-color: rgba(255, 88, 37, 0.4);
+  color: #ff5825;
   transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.15);
+  box-shadow: 0 8px 20px rgba(255, 88, 37, 0.18);
 }
 
 .footer-links {
@@ -95,7 +106,7 @@
 .footer-col h4 {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #f1f5f9;
+  color: #651424;
   margin-bottom: 20px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -112,7 +123,7 @@
 
 .footer-col ul li a {
   font-size: 0.9rem;
-  color: #64748b;
+  color: #651424;
   text-decoration: none;
   transition: all 0.3s ease;
   display: inline-flex;
@@ -124,12 +135,12 @@
   content: '';
   width: 0;
   height: 1px;
-  background: #60a5fa;
+  background: #ff5825;
   transition: width 0.3s ease;
 }
 
 .footer-col ul li a:hover {
-  color: #60a5fa;
+  color: #ff5825;
   transform: translateX(4px);
 }
 
@@ -143,8 +154,8 @@
   justify-content: space-between;
   gap: 32px;
   padding: 32px 40px;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(16, 185, 129, 0.04));
-  border: 1px solid rgba(59, 130, 246, 0.12);
+  background: linear-gradient(135deg, rgba(101, 20, 36, 0.08), rgba(255, 88, 37, 0.1));
+  border: 1px solid rgba(255, 88, 37, 0.3);
   border-radius: 16px;
   margin-bottom: 40px;
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -159,13 +170,13 @@
 .cta-content h3 {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #f8fafc;
+  color: #651424;
   margin-bottom: 6px;
 }
 
 .cta-content p {
   font-size: 0.9rem;
-  color: #64748b;
+  color: #651424;
 }
 
 .cta-button {
@@ -173,7 +184,7 @@
   align-items: center;
   gap: 10px;
   padding: 14px 28px;
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  background: linear-gradient(135deg, #ff5825, #a3162f);
   color: #fff;
   font-size: 0.95rem;
   font-weight: 600;
@@ -201,7 +212,7 @@
 
 .footer-bottom p {
   font-size: 0.8rem;
-  color: #475569;
+  color: #651424;
 }
 
 .footer-bottom-links {
@@ -212,17 +223,17 @@
 
 .footer-bottom-links a {
   font-size: 0.8rem;
-  color: #475569;
+  color: #651424;
   text-decoration: none;
   transition: color 0.3s ease;
 }
 
 .footer-bottom-links a:hover {
-  color: #60a5fa;
+  color: #ff5825;
 }
 
 .footer-bottom-links .separator {
-  color: #334155;
+  color: #a3162f;
   font-size: 0.8rem;
 }
 
@@ -242,6 +253,12 @@
   28% { transform: scale(1); }
   42% { transform: scale(1.15); }
   70% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-top-wave svg {
+    animation: none;
+  }
 }
 
 @media (max-width: 900px) {
@@ -269,7 +286,7 @@
 
 @media (max-width: 768px) {
   .footer-top-wave {
-    top: -59px;
+    top: -49px;
   }
   .footer-top-wave svg {
     height: 60px;
