@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, HostListener, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { StackCertificate, StacksService } from '../../core/services/stacks.service';
 
 interface Stack {
@@ -29,7 +29,13 @@ interface StackStats {
   templateUrl: './minhas-stacks.html',
   styleUrl: './minhas-stacks.css',
 })
-export class MinhasStacks implements OnInit {
+export class MinhasStacks implements OnInit, OnDestroy, AfterViewInit {
+  @ViewChild('stacksCarousel') private stacksCarousel?: ElementRef<HTMLElement>;
+  private stackCarouselTimer?: number;
+  private draggingCarousel = false;
+  private carouselStartX = 0;
+  private carouselStartScroll = 0;
+  carouselStacks: Stack[] = [];
   expandido = false;
   openedCard: number | null = null;
   readonly stats: Record<string, StackStats> = {};
@@ -50,6 +56,7 @@ export class MinhasStacks implements OnInit {
   }
 
   ngOnInit(): void {
+    this.carouselStacks = [...this.stacks, ...this.stacks, ...this.stacks];
     this.http.get<StackCertificate[]>('certificados/certificados.json').subscribe({
       next: certificates => certificates.forEach(certificate => {
         const categoryStats = this.stats[certificate.category];
@@ -58,8 +65,98 @@ export class MinhasStacks implements OnInit {
     });
   }
 
+  ngAfterViewInit(): void {
+    requestAnimationFrame(() => {
+      const carousel = this.stacksCarousel?.nativeElement;
+      if (carousel) carousel.scrollLeft = carousel.scrollWidth / 3;
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.pauseStackCarousel();
+  }
+
+  pauseStackCarousel(): void {
+    if (this.stackCarouselTimer) {
+      window.clearInterval(this.stackCarouselTimer);
+      this.stackCarouselTimer = undefined;
+    }
+  }
+
+  resumeStackCarousel(): void {
+    // A navegação agora é controlada apenas pelos botões.
+  }
+
+  onCarouselPointerDown(event: PointerEvent): void {
+    const carousel = this.stacksCarousel?.nativeElement;
+    if (!carousel) return;
+    this.draggingCarousel = true;
+    this.carouselStartX = event.clientX;
+    this.carouselStartScroll = carousel.scrollLeft;
+    carousel.setPointerCapture?.(event.pointerId);
+    this.pauseStackCarousel();
+  }
+
+  onCarouselPointerMove(event: PointerEvent): void {
+    if (!this.draggingCarousel) return;
+    const carousel = this.stacksCarousel?.nativeElement;
+    if (!carousel) return;
+    event.preventDefault();
+    carousel.scrollLeft = this.carouselStartScroll - (event.clientX - this.carouselStartX);
+    this.normalizeCarouselLoop(carousel);
+  }
+
+  onCarouselPointerUp(event: PointerEvent): void {
+    if (!this.draggingCarousel) return;
+    const carousel = this.stacksCarousel?.nativeElement;
+    this.draggingCarousel = false;
+    carousel?.releasePointerCapture?.(event.pointerId);
+    if (carousel) {
+      this.normalizeCarouselLoop(carousel);
+    }
+    this.resumeStackCarousel();
+  }
+
+  moveStackCarousel(direction: number): void {
+    const carousel = this.stacksCarousel?.nativeElement;
+    if (!carousel) return;
+    const firstCard = carousel.querySelector<HTMLElement>('.stack-card');
+    const step = (firstCard?.offsetWidth ?? 280) + 24;
+    carousel.scrollBy({ left: direction * step, behavior: 'smooth' });
+    window.setTimeout(() => this.normalizeCarouselLoop(carousel), 450);
+  }
+
+  private normalizeCarouselLoop(carousel: HTMLElement): void {
+    const groupWidth = carousel.scrollWidth / 3;
+    if (!groupWidth) return;
+    if (carousel.scrollLeft < groupWidth * .5) {
+      carousel.scrollLeft += groupWidth;
+    } else if (carousel.scrollLeft > groupWidth * 1.5) {
+      carousel.scrollLeft -= groupWidth;
+    }
+  }
+
   toggle() {
     this.expandido = !this.expandido;
+  }
+
+  onCardMove(event: MouseEvent): void {
+    const card = event.currentTarget as HTMLElement;
+    const bounds = card.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    card.style.setProperty('--tilt-x', `${(x - 0.5) * 20}deg`);
+    card.style.setProperty('--tilt-y', `${(0.5 - y) * 20}deg`);
+    card.style.setProperty('--shine-x', `${x * 100}%`);
+    card.style.setProperty('--shine-y', `${y * 100}%`);
+  }
+
+  onCardLeave(event: MouseEvent): void {
+    const card = event.currentTarget as HTMLElement;
+    card.style.setProperty('--tilt-x', '0deg');
+    card.style.setProperty('--tilt-y', '0deg');
+    card.style.setProperty('--shine-x', '50%');
+    card.style.setProperty('--shine-y', '50%');
   }
 
   @HostListener('document:click', ['$event'])

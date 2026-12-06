@@ -9,14 +9,9 @@
   background: transparent;
 }
 
-.header.scrolled {
-  background: rgba(10, 10, 15, 0.85);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
+
 
 .header-container {
-  max-width: 1200px;
   margin: 0 auto;
   display: flex;
   align-items: center;

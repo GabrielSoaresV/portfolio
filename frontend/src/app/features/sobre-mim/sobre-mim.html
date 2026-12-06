@@ -1,11 +1,24 @@
 <section class="sobre" id="sobre">
   <div class="container">
-    <div class="section-header">
-      <span class="section-tag animate-fade-in-up">Sobre Mim</span>
-      <h2 class="section-title animate-fade-in-up delay-1">Quem sou eu</h2>
-      <p class="section-desc animate-fade-in-up delay-2">Conheça um pouco da minha história e trajetória pela TI.</p>
-    </div>
-    <div class="sobre-content" [class.collapsed]="!expandido">
+    <div class="sobre-content">
+      <div class="sobre-texto animate-fade-in-up delay-1">
+        <span class="section-tag">SOBRE MIM</span>
+        <h2 class="section-title">Prazer, eu sou <br> <span>Gabriel</span></h2>
+        <div class="category-content" aria-live="polite">
+          <h3>{{ activeCategory.title }}</h3>
+          <p *ngFor="let paragraph of activeCategory.paragraphs">{{ paragraph }}</p>
+        </div>
+        <div class="category-selector" role="tablist" aria-label="Aspectos sobre Gabriel">
+          <button *ngFor="let category of categories; let i = index"
+            type="button" role="tab" [attr.aria-selected]="category.id === selectedCategory"
+            [attr.tabindex]="category.id === selectedCategory ? 0 : -1"
+            [class.active]="category.id === selectedCategory"
+            (click)="selectCategory(category.id)" (keydown)="onCategoryKeydown($event, i)">
+            <span class="category-icon" aria-hidden="true">{{ category.icon }}</span>
+            <span>{{ category.label }}</span>
+          </button>
+        </div>
+      </div>
       <div class="sobre-image animate-fade-in-up delay-2">
         <div class="carousel-wrapper">
           <div
@@ -44,61 +57,6 @@
           </p>
         </div>
       </div>
-      <div class="sobre-texto animate-fade-in-up delay-3">
-        <h3>Engenharia de Software Orientada a Resultados</h3>
-        <p>
-          Sou desenvolvedor de software com foco em Backend, 
-          especializado no ecossistema Java e C#, com experiência no desenvolvimento de aplicações robustas, 
-          escaláveis e de fácil manutenção. Tenho sólidos conhecimentos em arquitetura de software, 
-          padrões de projeto, APIs REST, metodologias ágeis e boas práticas de engenharia, 
-          além de utilizar Angular para o desenvolvimento de interfaces quando necessário. 
-          Atualmente, atuo na CGDF e tambem no desenvolvimento voluntário de sistemas para organizações sem 
-          fins lucrativos, aplicando princípios de arquitetura moderna para construir soluções duráveis 
-          que resolvem problemas reais e, ao mesmo tempo, ampliam minha experiência prática como 
-          engenheiro de software. Meu objetivo é evoluir continuamente, conquistar certificações 
-          reconhecidas internacionalmente e construir uma carreira em grandes empresas 
-          globais de tecnologia, contribuindo para projetos de alta complexidade e impacto.
-        </p>
-        <p>
-          Minha curiosidade por tecnologia começou ainda na infância, explorando
-          eletrônicos e tentando entender como as coisas funcionavam. Com o tempo,
-          esse interesse genuíno evoluiu para a paixão por programação e desenvolvimento de software.
-        </p>
-
-        <p>
-          Atualmente, curso Análise e Desenvolvimento de Sistemas (ADS) e Engenharia de Software,
-          com foco em estudos avançados voltados para o desenvolvimento Backend. Busco dominar as 
-          metodologias e arquiteturas mais eficientes do mercado atual incluindo integrações com 
-          Inteligência Artificial, sempre com o objetivo de construir aplicações escaláveis, 
-          seguras e de fácil manutenção.
-        </p>
-
-        <p>
-          Mais do que dominar ferramentas, meu propósito é desenvolver soluções que resolvam 
-          problemas reais de negócios. Acredito que um bom software deve simplificar processos, 
-          automatizar tarefas repetitivas e permitir que as pessoas foquem no que realmente importa.
-        </p>
-        <div class="sobre-stats">
-          <div class="stat animate-scale-in delay-5">
-            <span class="stat-number">3</span>
-            <span class="stat-label">Projetos Entregues</span>
-          </div>
-          <div class="stat animate-scale-in delay-6">
-            <span class="stat-number">8+</span>
-            <span class="stat-label">Clientes Satisfeitos</span>
-          </div>
-          <div class="stat animate-scale-in delay-4">
-            <span class="stat-number">2+</span>
-            <span class="stat-label">Anos de Experiência no mercado</span>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="mobile-toggle" (click)="toggle()">
-      <span>{{ expandido ? 'Minimizar' : 'Expandir' }} sobre mim</span>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" [class.rotated]="expandido">
-        <polyline points="6 9 12 15 18 9"/>
-      </svg>
     </div>
   </div>
 </section>

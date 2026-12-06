@@ -44,21 +44,123 @@
 
 .stacks-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 24px;
+  align-items: stretch;
 }
 
 .stack-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 16px;
   padding: 32px;
-  transition: all 0.4s ease;
+  transition: transform .18s ease, box-shadow .28s ease, border-color .28s ease;
   position: relative;
   overflow: hidden;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --shine-x: 50%;
+  --shine-y: 50%;
+  transform: perspective(520px) rotateX(var(--tilt-y)) rotateY(var(--tilt-x));
+  transform-origin: center center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.reflective-card > * {
+  position: relative;
+  z-index: 1;
+  transform: translateZ(18px);
+}
+
+.stack-card-container {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.reflective-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--shine-x) var(--shine-y), rgba(255, 255, 255, .24), transparent 34%), linear-gradient(120deg, transparent 35%, rgba(255, 88, 37, .12) 50%, transparent 65%);
+  mix-blend-mode: normal;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+
+.reflective-card:hover::after {
+  opacity: 1;
+}
+
+.holo-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: .22;
+  background:
+    linear-gradient(115deg, transparent 20%, rgba(255, 88, 37, .32) 38%, rgba(255, 255, 255, .35) 50%, rgba(150, 40, 255, .25) 63%, transparent 82%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .08) 0 2px, transparent 2px 11px);
+  background-size: 220% 220%, 100% 100%;
+  mix-blend-mode: multiply;
+  animation: holoShift 6s ease-in-out infinite;
+}
+
+.holo-card {
+  border: 2px solid #ff5825;
+  box-shadow: 0 20px 42px rgba(20, 5, 10, .42), 0 0 12px rgba(255, 88, 37, .38), inset 0 1px 0 rgba(255, 255, 255, .25);
+  animation: ledPulse 2.8s ease-in-out infinite;
+}
+
+.holo-card:hover {
+  box-shadow: 0 24px 48px rgba(20, 5, 10, .46), 0 0 22px rgba(255, 88, 37, .72), 0 0 44px rgba(255, 88, 37, .25), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+
+@keyframes ledPulse {
+  0%, 100% { filter: drop-shadow(0 0 7px rgba(255, 88, 37, .28)); }
+  50% { filter: drop-shadow(0 0 18px rgba(255, 88, 37, .68)); }
+}
+
+@keyframes holoShift {
+  0%, 100% { background-position: 0% 50%, 0 0; }
+  50% { background-position: 100% 50%, 18px -12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stacks-carousel {
+    animation: none;
+  }
+
+  .tilt-card {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .tilt-card > * {
+    transform: none;
+  }
+
+  .holo-card::before {
+    animation: none;
+  }
+
+  .holo-card {
+    animation: none;
+  }
 }
 
 .details-button {
@@ -70,9 +172,9 @@
   align-items: center;
   gap: 6px;
   padding: 8px 11px;
-  color: #94a3b8;
-  background: rgba(255,255,255,0.035);
-  border: 1px solid rgba(255,255,255,0.08);
+  color: #651424;
+  background: rgba(101,20,36,0.06);
+  border: 1px solid rgba(255,88,37,0.3);
   border-radius: 9px;
   text-decoration: none;
   font-size: 0.72rem;
@@ -81,9 +183,9 @@
 }
 
 .details-button:hover {
-  color: #f8fafc;
-  background: rgba(59,130,246,0.14);
-  border-color: rgba(59,130,246,0.28);
+  color: #ffffff;
+  background: #ff5825;
+  border-color: #ff5825;
   transform: translateX(2px);
 }
 
@@ -106,9 +208,9 @@
 }
 
 .stack-card:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: #ffffff;
   border-color: rgba(255, 255, 255, 0.1);
-  transform: translateY(-6px);
+  transform: perspective(520px) rotateX(var(--tilt-y)) rotateY(var(--tilt-x)) translateY(-12px) scale(1.05);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
 }
 
@@ -123,9 +225,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgb(50, 2, 2);
   border-radius: 14px;
   margin-bottom: 20px;
+  box-shadow: 0 10px 18px rgba(101, 20, 36, .2), 0 0 12px rgba(255, 88, 37, .16);
 }
 
 .stack-icon img {
@@ -184,13 +287,13 @@
 .stack-name {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #f1f5f9;
+  color: #651424;
   margin-bottom: 10px;
 }
 
 .stack-desc {
   font-size: 0.95rem;
-  color: #94a3b8;
+  color: #651424;
   line-height: 1.6;
   margin-bottom: 20px;
   min-height: 82px;
@@ -229,11 +332,11 @@
 .tag {
   flex: 0 0 auto;
   padding: 5px 12px;
-  background: rgba(59, 130, 246, 0.08);
-  border: 1px solid rgba(59, 130, 246, 0.15);
+  background: rgba(255, 88, 37, 0.1);
+  border: 1px solid rgba(255, 88, 37, 0.35);
   border-radius: 6px;
   font-size: 0.8rem;
-  color: #60a5fa;
+  color: #651424;
   font-weight: 500;
 }
 
@@ -248,7 +351,7 @@
   gap: 8px;
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid rgba(101,20,36,0.16);
 }
 
 .stack-stat {
@@ -257,15 +360,15 @@
   grid-template-columns: auto 1fr;
   align-items: center;
   column-gap: 6px;
-  color: #64748b;
+  color: #651424;
 }
 
 .stack-stat svg {
-  color: #60a5fa;
+  color: #ff5825;
 }
 
 .stack-stat strong {
-  color: #e2e8f0;
+  color: #651424;
   font-size: 0.82rem;
 }
 
@@ -273,7 +376,7 @@
   grid-column: 1 / -1;
   margin-top: 4px;
   overflow: hidden;
-  color: #64748b;
+  color: #651424;
   font-size: 0.62rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -285,9 +388,89 @@
 
 .card-mobile-link { display: none; }
 
+/* Anel 3D: os cards continuam sendo os mesmos componentes, apenas mudam de disposição. */
+.stacks-carousel {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  perspective: 900px;
+  transform-style: preserve-3d;
+  animation: stackRing 32s linear infinite;
+  overflow: visible;
+}
+
+.stacks-carousel:hover {
+  animation-play-state: paused;
+}
+
+.stacks-carousel .stack-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(240px, calc(100% - 48px));
+  margin: 0;
+  backface-visibility: hidden;
+  transform: translate(-50%, -50%) rotateY(var(--orbit-angle)) translateZ(300px) perspective(600px) rotateX(var(--tilt-y)) rotateY(var(--tilt-x));
+}
+
+.stacks-carousel .stack-card:hover {
+  transform: translate(-50%, -50%) rotateY(var(--orbit-angle)) translateZ(300px) perspective(600px) rotateX(var(--tilt-y)) rotateY(var(--tilt-x)) translateY(-10px) scale(1.04);
+}
+
+@keyframes stackRing {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+
 @media (max-width: 768px) {
-  .stacks-grid {
-    grid-template-columns: 1fr;
+  .stacks-carousel {
+    height: 430px;
+    perspective: 800px;
+  }
+
+  .stacks-carousel .stack-card {
+    width: min(220px, calc(100% - 34px));
+    transform: translate(-50%, -50%) rotateY(var(--orbit-angle)) translateZ(245px) perspective(560px) rotateX(var(--tilt-y)) rotateY(var(--tilt-x));
+  }
+
+  .stacks-carousel .stack-card:hover {
+    transform: translate(-50%, -50%) rotateY(var(--orbit-angle)) translateZ(245px) perspective(560px) rotateX(var(--tilt-y)) rotateY(var(--tilt-x)) translateY(-8px) scale(1.03);
+  }
+
+  .stack-card {
+    padding: 24px 18px;
+  }
+
+  .stack-card .stack-icon {
+    margin-top: 0;
+    z-index: 1;
+  }
+
+  .stack-card .details-button {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    align-self: flex-start;
+    margin-bottom: 18px;
+    width: fit-content;
+    max-width: calc(100% - 36px);
+    white-space: nowrap;
+    z-index: 3;
+  }
+
+  .stack-card .credit-btn {
+    z-index: 2;
+  }
+
+  .stack-card .stack-tags {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+
+  .stack-card .stack-tags-track {
+    min-width: max-content;
   }
 
   .mobile-toggle {
@@ -319,30 +502,30 @@
     transform: rotate(180deg);
   }
 
-  .stacks-grid.collapsed {
-    max-height: 420px;
+  .stacks-carousel.collapsed {
+    max-height: 470px;
     overflow: hidden;
     position: relative;
     transition: max-height 0.5s ease;
   }
 
-  .stacks-grid {
+  .stacks-carousel {
     transition: max-height 0.5s ease;
   }
 
-  .stacks-grid.collapsed::after {
+  .stacks-carousel.collapsed::after {
     content: '';
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
     height: 120px;
-    background: linear-gradient(transparent, #0a0a0f);
+    background: linear-gradient(transparent, rgba(101,20,36,.18));
     pointer-events: none;
   }
 
-  .details-button span { display: none; }
-  .details-button { padding: 9px; }
+  .details-button span { display: inline; }
+  .details-button { padding: 8px 11px; }
 
   .card-mobile-link {
     display: inline-flex;
@@ -353,6 +536,141 @@
     text-decoration: none;
     font-size: 0.82rem;
     font-weight: 600;
+  }
+}
+
+/* Variante simples do carrossel: faixa horizontal com scroll e snap. */
+.stacks-carousel-shell {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+.stacks-carousel {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+  height: auto;
+  min-height: 520px;
+  width: 100%;
+  margin-left: 0;
+  padding: 24px 20px 86px;
+  perspective: none;
+  transform: none;
+  transform-style: flat;
+  animation: none;
+  overflow-x: auto;
+  overflow-y: visible;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  user-select: auto;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 2%, #000 98%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 2%, #000 98%, transparent 100%);
+  background: transparent !important;
+}
+
+.stacks-carousel::before,
+.stacks-carousel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 7px;
+  width: 72px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.stacks-carousel::before {
+  left: 0;
+  display: none;
+}
+
+.stacks-carousel.collapsed::after,
+.stacks-carousel.collapsed::before {
+  display: none !important;
+  background: transparent !important;
+}
+
+.stacks-carousel::after {
+  right: 0;
+  display: none;
+}
+
+.stacks-carousel:hover {
+  animation-play-state: unset;
+}
+
+.stack-carousel-control {
+  position: absolute;
+  top: auto;
+  bottom: 22px;
+  z-index: 6;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border: 1px solid rgba(255, 88, 37, .7);
+  border-radius: 50%;
+  background: rgba(101, 20, 36, .92);
+  color: #ffffff;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .25s ease, background .25s ease, box-shadow .25s ease;
+}
+
+.stack-carousel-control:hover {
+  background: #ff5825;
+  transform: scale(1.1);
+  box-shadow: 0 0 18px rgba(255, 88, 37, .45);
+}
+
+.stack-carousel-control.next {
+  right: calc(50% - 54px);
+}
+
+.stack-carousel-control.prev {
+  left: calc(50% - 54px);
+}
+
+.stacks-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.stacks-carousel .stack-card,
+.stacks-carousel .stack-card:hover {
+  position: relative;
+  inset: auto;
+  top: auto;
+  left: auto;
+  flex: 0 0 min(290px, calc(100vw - 72px));
+  width: min(290px, calc(100vw - 72px));
+  min-height: 460px;
+  scroll-snap-align: center;
+  transform: perspective(700px) rotateX(var(--tilt-y)) rotateY(var(--tilt-x)) translateY(-4px) scale(1);
+}
+
+.stacks-carousel .stack-card:hover {
+  transform: perspective(700px) rotateX(var(--tilt-y)) rotateY(var(--tilt-x)) translateY(-10px) scale(1.035);
+}
+
+.stacks-carousel.collapsed {
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+@media (max-width: 768px) {
+  .stacks-carousel {
+    min-height: 470px;
+    padding: 24px 12px 86px;
+    gap: 16px;
+    padding-inline: 12px;
+  }
+
+  .stacks-carousel .stack-card,
+  .stacks-carousel .stack-card:hover {
+    flex-basis: min(275px, calc(100vw - 52px));
+    width: min(275px, calc(100vw - 52px));
   }
 }
 
