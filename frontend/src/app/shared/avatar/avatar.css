@@ -1,0 +1,83 @@
+:host {
+  display: block;
+}
+
+/* Se o modelo não carregar, o componente some em vez de mostrar um erro no site. */
+:host(.avatar-3d--erro) {
+  display: none;
+}
+
+.avatar-3d {
+  position: relative;
+  width: 320px;
+  height: 400px;
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .avatar-3d {
+    width: 240px;
+    height: 300px;
+  }
+}
+
+.avatar-3d:focus-visible {
+  outline: 2px solid #c8102e;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.avatar-3d-balao {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(15, 15, 20, 0.85);
+  border: 1px solid #c8102e;
+  color: #fff;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  animation: avatar-3d-surgir 0.25s ease-out;
+  z-index: 1;
+}
+
+.avatar-3d-balao::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 12px;
+  height: 12px;
+  background: rgba(15, 15, 20, 0.85);
+  border-right: 1px solid #c8102e;
+  border-bottom: 1px solid #c8102e;
+}
+
+.avatar-3d-status {
+  position: absolute;
+  inset: auto 0 16px 0;
+  text-align: center;
+  color: #aaa;
+  font-size: 0.85rem;
+}
+
+@keyframes avatar-3d-surgir {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}

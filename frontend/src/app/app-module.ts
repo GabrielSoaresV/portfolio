@@ -23,6 +23,7 @@ import { LinhaDoTempo } from './features/linha-do-tempo/linha-do-tempo';
 import { Contato } from './features/contato/contato';
 import { Footer } from './shared/footer/footer';
 import { Navbar } from './shared/navbar/navbar';
+import { Avatar } from './shared/avatar/avatar';
 
 @NgModule({
   declarations: [
@@ -41,7 +42,8 @@ import { Navbar } from './shared/navbar/navbar';
     LinhaDoTempo,
     Contato,
     Footer,
-    Navbar
+    Navbar,
+    Avatar
   ],
   imports: [
     BrowserModule,

@@ -186,7 +186,14 @@
 
 .sobre-image {
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center
+}
+
+/* Avatar 3D em cima do carrossel. */
+.sobre-avatar {
+  margin-bottom: -24px
 }
 
 .carousel-wrapper {

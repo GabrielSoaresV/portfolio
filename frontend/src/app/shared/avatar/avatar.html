@@ -1,0 +1,14 @@
+<div
+  class="avatar-3d"
+  role="button"
+  tabindex="0"
+  title="Clique para dizer oi"
+  aria-label="Avatar 3D: clique para dizer oi"
+  (click)="cumprimentar(true)"
+  (keydown.enter)="cumprimentar(true)"
+  (keydown.space)="$event.preventDefault(); cumprimentar(true)"
+>
+  <div class="avatar-3d-balao" *ngIf="fala() as texto" aria-live="polite">{{ texto }}</div>
+  <canvas #canvas></canvas>
+  <span class="avatar-3d-status" *ngIf="carregando()">carregando avatar…</span>
+</div>
