@@ -28,7 +28,7 @@
 }
 
 .header-logo img {
-  width: 6vw;
+  width: clamp(40px, 2.2vw, 64px);
   height: auto;
   object-fit: contain;
 }
@@ -40,21 +40,29 @@
 }
 
 @media (min-width: 901px) {
+  /* Glassmorphism: vidro translúcido que desfoca o que passa por trás. */
   .header-nav {
     gap: clamp(16px, 2vw, 28px);
     padding: 10px clamp(18px, 2vw, 26px);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+      0 8px 32px rgba(10, 0, 3, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    -webkit-backdrop-filter: blur(16px) saturate(120%);
+    backdrop-filter: blur(16px) saturate(120%);
   }
 }
 
+/* O global_styles.css pinta todos os links de laranja com !important; na navbar eles são brancos. */
 .header-nav a {
   font-size: 0.9rem;
-  color: #94a3b8;
+  color: #ffffff !important;
   text-decoration: none;
-  transition: color 0.3s ease;
+  transition: color 0.3s ease, opacity 0.3s ease;
   position: relative;
+  opacity: 0.88;
 }
 
 .header-nav a::after {
@@ -69,7 +77,7 @@
 }
 
 .header-nav a:hover {
-  color: #f1f5f9;
+  opacity: 1;
 }
 
 .header-nav a:hover::after {
@@ -101,13 +109,16 @@
     right: -100%;
     width: 280px;
     height: 100vh;
-    background: rgba(10, 10, 15, 0.98);
-    backdrop-filter: blur(12px);
+    /* Mesmo vidro do desktop, mais opaco para o menu continuar legível sobre o conteúdo. */
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(30, 4, 10, 0.55));
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: -12px 0 40px rgba(10, 0, 3, 0.35);
     flex-direction: column;
     padding: 80px 32px 32px;
     gap: 20px;
     transition: right 0.4s ease;
-    border-left: 1px solid rgba(255, 255, 255, 0.06);
+    border-left: 1px solid rgba(255, 255, 255, 0.2);
   }
 
   .header-nav.open {
@@ -122,7 +133,7 @@
 
 @media (max-width: 600px) {
   .header-logo img {
-    width: 14.5vw;
+    width: clamp(20px, 2.2vw, 32px);
     height: auto;
     object-fit: contain;
   }

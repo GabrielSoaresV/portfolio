@@ -34,15 +34,24 @@
   background: radial-gradient(circle, rgba(59, 130, 246, 0.13), transparent 70%);
 }
 
+/*
+ * Camadas da hero:
+ * 1. fundo global (background da página + brilhos de .hero::before/::after, z-index -1)
+ * 2. mosaico de hexágonos com vídeo e imagens (.hero-media, z-index 0)
+ * 3. conteúdo (.hero-card, z-index 2)
+ */
+
 .hero-card {
   position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  align-items: center;
-  gap: clamp(30px, 4.5vw, 72px);
-  width: min(100%, 1380px);
+  z-index: 2;
+  width: min(100%, 1640px);
   margin: auto;
+  /* Deixa o mouse chegar nos hexágonos por trás do texto; só os links capturam cliques. */
+  pointer-events: none;
+}
+
+.hero-card a {
+  pointer-events: auto;
 }
 
 /* Conteúdo */
@@ -188,84 +197,117 @@
   background: rgba(59, 130, 246, 0.1);
 }
 
-.hero-socials {
-  display: flex;
-  gap: 10px;
-  margin-top: 28px;
-}
-
-.social-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.045);
-  color: #cbd5e1;
-  transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
-}
-
-.social-link svg {
-  width: 19px;
-  height: 19px;
-}
-
-.social-link:hover {
-  transform: translateY(-2px);
-  border-color: rgba(96, 165, 250, 0.55);
-  background: rgba(59, 130, 246, 0.12);
-  color: #93c5fd;
-}
-
 /* Mosaico de peças */
 
 .hero-media {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  max-width: 760px;
-  aspect-ratio: 2294.401 / 1309.436;
+  /* Ocupa a seção inteira; o overflow: hidden de .hero impede que saia dela. */
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
   container-type: size;
-  justify-self: center;
+  pointer-events: none;
+  /*
+   * Bordas da hero: o mosaico se dissolve no topo, nas laterais e na base, revelando o
+   * fundo global. Na base isso vira a transição para a seção "Sobre mim", já que o mesmo
+   * fundo continua por trás dela. As paradas intermediárias suavizam a curva para não
+   * aparecer uma linha onde o degradê começa.
+   */
+  --transicao-topo: clamp(64px, 11vh, 140px);
+  --transicao-base: clamp(160px, 32vh, 360px);
+  --transicao-lateral: clamp(40px, 6vw, 150px);
+  /* Topo e laterais usam uma curva suave (smoothstep) em 8 passos; a base mantém a curva original. */
+  --mascara-vertical: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.043) calc(var(--transicao-topo) * 0.125),
+    rgba(0, 0, 0, 0.156) calc(var(--transicao-topo) * 0.25),
+    rgba(0, 0, 0, 0.316) calc(var(--transicao-topo) * 0.375),
+    rgba(0, 0, 0, 0.5) calc(var(--transicao-topo) * 0.5),
+    rgba(0, 0, 0, 0.684) calc(var(--transicao-topo) * 0.625),
+    rgba(0, 0, 0, 0.844) calc(var(--transicao-topo) * 0.75),
+    rgba(0, 0, 0, 0.957) calc(var(--transicao-topo) * 0.875),
+    #000 var(--transicao-topo),
+    #000 calc(100% - var(--transicao-base)),
+    rgba(0, 0, 0, 0.85) calc(100% - var(--transicao-base) * 0.75),
+    rgba(0, 0, 0, 0.55) calc(100% - var(--transicao-base) * 0.5),
+    rgba(0, 0, 0, 0.22) calc(100% - var(--transicao-base) * 0.25),
+    transparent 100%
+  );
+  --mascara-horizontal: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.043) calc(var(--transicao-lateral) * 0.125),
+    rgba(0, 0, 0, 0.156) calc(var(--transicao-lateral) * 0.25),
+    rgba(0, 0, 0, 0.316) calc(var(--transicao-lateral) * 0.375),
+    rgba(0, 0, 0, 0.5) calc(var(--transicao-lateral) * 0.5),
+    rgba(0, 0, 0, 0.684) calc(var(--transicao-lateral) * 0.625),
+    rgba(0, 0, 0, 0.844) calc(var(--transicao-lateral) * 0.75),
+    rgba(0, 0, 0, 0.957) calc(var(--transicao-lateral) * 0.875),
+    #000 var(--transicao-lateral),
+    #000 calc(100% - var(--transicao-lateral)),
+    rgba(0, 0, 0, 0.957) calc(100% - var(--transicao-lateral) * 0.875),
+    rgba(0, 0, 0, 0.844) calc(100% - var(--transicao-lateral) * 0.75),
+    rgba(0, 0, 0, 0.684) calc(100% - var(--transicao-lateral) * 0.625),
+    rgba(0, 0, 0, 0.5) calc(100% - var(--transicao-lateral) * 0.5),
+    rgba(0, 0, 0, 0.316) calc(100% - var(--transicao-lateral) * 0.375),
+    rgba(0, 0, 0, 0.156) calc(100% - var(--transicao-lateral) * 0.25),
+    rgba(0, 0, 0, 0.043) calc(100% - var(--transicao-lateral) * 0.125),
+    transparent 100%
+  );
+  /* A interseção das duas máscaras faz os cantos sumirem mais rápido, de forma arredondada. */
+  -webkit-mask-image: var(--mascara-vertical), var(--mascara-horizontal);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--mascara-vertical), var(--mascara-horizontal);
+  mask-composite: intersect;
 }
 
-.hero-media::before {
+/* Escurece o lado do texto para manter a leitura sobre os hexágonos. */
+.hero-media::after {
   content: '';
   position: absolute;
-  inset: 12% 8%;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(59, 130, 246, 0.12), rgba(16, 185, 129, 0.07) 42%, transparent 72%);
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(8, 0, 2, 0.62) 0%, rgba(8, 0, 2, 0.38) 38%, transparent 62%);
   pointer-events: none;
 }
 
+/*
+ * Ocupa 100% da área visível da hero. A grade de hexágonos é recalculada em hero.ts
+ * a partir deste tamanho, então ela sempre preenche a tela sem distorcer as peças.
+ */
 .hero-figure {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
   container-type: size;
 }
 
 .hero-cell {
   position: absolute;
-  width: 19.64%;
-  height: 32.4%;
   transform: translate(-50%, -50%);
   perspective: 900px;
 }
 
-.hero-cell::before {
-  content: '';
+/*
+ * Sombra de cada hexágono, para dar profundidade. O desfoque fica no elemento pai e o
+ * recorte do hexágono no ::before; no mesmo elemento o clip-path cortaria o desfoque.
+ * É estática, então o navegador desenha o blur uma vez só.
+ */
+.hero-sombra {
   position: absolute;
   inset: 0;
   z-index: 0;
-  transform: translate(2px, 4px) scale(0.97);
-  background: rgba(0, 0, 0, 0.24);
-  clip-path: polygon(29% 0, 71% 0, 100% 50%, 71% 100%, 29% 100%, 0 50%);
+  transform: translateY(9%) scale(0.96);
+  filter: blur(clamp(6px, 1.1vw, 16px));
   pointer-events: none;
+}
+
+.hero-sombra::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 0, 2, 0.6);
+  clip-path: polygon(29% 0, 71% 0, 100% 50%, 71% 100%, 29% 100%, 0 50%);
 }
 
 .hero-media-inner {
@@ -286,6 +328,7 @@
   z-index: 2;
   clip-path: polygon(29% 0, 71% 0, 100% 50%, 71% 100%, 29% 100%, 0 50%);
   cursor: pointer;
+  pointer-events: auto;
 }
 
 .hero-face {
@@ -305,7 +348,25 @@
   transform: rotateY(180deg);
 }
 
-.hero-media-video,
+/* Fica invisível, mas continua sendo renderizado para os canvases lerem os quadros. */
+.hero-video-fonte {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-media-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .hero-media-gato {
   position: absolute;
   top: 0;
@@ -320,6 +381,163 @@
 
 .hero-media-gato {
   object-position: center;
+}
+
+/*
+ * Sheen: feixe de luz diagonal que atravessa o mosaico.
+ * Cada peça anima um feixe do tamanho dela, recortado no formato do hexágono. O início e o
+ * fim de cada animação (--feixe-inicio/--feixe-fim) são calculados em hero.ts em coordenadas
+ * do mosaico, então todos os feixes andam juntos e parecem um só passando pelas peças.
+ * Fica fora das faces que viram, para existir um feixe por peça e não dois.
+ */
+.hero-brilho {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  clip-path: polygon(29% 0, 71% 0, 100% 50%, 71% 100%, 29% 100%, 0 50%);
+  pointer-events: none;
+}
+
+.hero-feixe {
+  position: absolute;
+  top: -10%;
+  left: 0;
+  height: 120%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.03) 30%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0.03) 70%,
+    transparent 100%
+  );
+  transform: translateX(var(--feixe-inicio)) skewX(-24deg);
+  animation: hero-sheen 7s cubic-bezier(0.45, 0.05, 0.35, 1) infinite;
+  will-change: transform;
+}
+
+.hero-media--pausado .hero-feixe {
+  animation-play-state: paused;
+}
+
+/* Atravessa em ~45% do ciclo e espera o resto antes de passar de novo. */
+@keyframes hero-sheen {
+  0% {
+    transform: translateX(var(--feixe-inicio)) skewX(-24deg);
+  }
+
+  45%,
+  100% {
+    transform: translateX(var(--feixe-fim)) skewX(-24deg);
+  }
+}
+
+/*
+ * Redes sociais: dois botões separados, na horizontal, na parte inferior direita da hero,
+ * afastados do canto (alinhados com o recuo lateral da seção).
+ */
+.hero-redes-sociais {
+  position: absolute;
+  right: clamp(24px, 5vw, 96px);
+  bottom: clamp(64px, 13vh, 150px);
+  z-index: 3;
+  display: flex;
+  flex-direction: row;
+  gap: clamp(14px, 1.4vw, 20px);
+  perspective: 600px;
+}
+
+/*
+ * Glassmorphism + 3D: vidro translúcido que desfoca o que está atrás, borda clara com
+ * reflexo no topo, uma "espessura" de vidro translúcida embaixo e sombra projetada.
+ * No hover o botão sobe, inclina e a espessura aumenta; ao clicar ele afunda.
+ */
+.hero-redes-sociais .social-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-top-color: rgba(255, 255, 255, 0.55);
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.1) 45%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -6px 12px rgba(255, 255, 255, 0.06),
+    0 5px 0 rgba(255, 255, 255, 0.1),
+    0 14px 28px rgba(10, 0, 3, 0.4);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1.2), box-shadow 220ms ease, background 220ms ease;
+}
+
+.hero-redes-sociais .social-link svg {
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+  transform: translateZ(12px);
+}
+
+.hero-redes-sociais .social-link:hover {
+  transform: translateY(-4px) rotateX(14deg) rotateY(-10deg);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.14) 45%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
+    inset 0 -6px 12px rgba(255, 255, 255, 0.08),
+    0 8px 0 rgba(255, 255, 255, 0.12),
+    0 20px 34px rgba(10, 0, 3, 0.45);
+}
+
+.hero-redes-sociais .social-link:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.4),
+    inset 0 -4px 8px rgba(255, 255, 255, 0.05),
+    0 2px 0 rgba(255, 255, 255, 0.1),
+    0 6px 14px rgba(10, 0, 3, 0.35);
+}
+
+@media (max-width: 600px) {
+  .hero-redes-sociais {
+    right: 18px;
+    bottom: 76px;
+    gap: 12px;
+  }
+
+  .hero-redes-sociais .social-link {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+  }
+
+  .hero-redes-sociais .social-link svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-redes-sociais .social-link {
+    transition: none;
+  }
+
+  .hero-redes-sociais .social-link:hover {
+    transform: none;
+  }
 }
 
 /* Indicador de rolagem */
@@ -366,8 +584,6 @@
   }
 
   .hero-card {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 34px;
     width: min(100%, 800px);
   }
 
@@ -391,13 +607,13 @@
     text-align: left;
   }
 
-  .hero-buttons,
-  .hero-socials {
+  .hero-buttons {
     justify-content: center;
   }
 
-  .hero-media {
-    width: min(100%, 720px);
+  /* Com o texto centralizado, escurece o centro em vez da lateral. */
+  .hero-media::after {
+    background: radial-gradient(ellipse at center, rgba(8, 0, 2, 0.66) 0%, rgba(8, 0, 2, 0.42) 55%, rgba(8, 0, 2, 0.2) 100%);
   }
 }
 
@@ -409,10 +625,6 @@
     justify-content: center;
     min-height: 100svh;
     padding: 100px 18px 36px;
-  }
-
-  .hero-card {
-    gap: 28px;
   }
 
   .hero-content {
@@ -459,14 +671,6 @@
     padding: 10px 8px;
     font-size: 0.84rem;
     white-space: normal;
-  }
-
-  .hero-socials {
-    margin-top: 22px;
-  }
-
-  .hero-media {
-    width: 100%;
   }
 
   .scroll-indicator {
@@ -523,8 +727,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-media-inner,
-  .btn,
-  .social-link {
+  .btn {
     transition: none;
+  }
+
+  .hero-brilho {
+    display: none;
   }
 }
