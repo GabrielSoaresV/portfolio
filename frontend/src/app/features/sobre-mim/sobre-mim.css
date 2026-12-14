@@ -31,10 +31,57 @@
 
 .sobre-texto {
   min-width: 0;
-  min-height: 337px;
+  min-height: 520px;
   display: flex;
   flex-direction: column;
   justify-content: center
+}
+
+/* Troca entre o texto e a galeria: fade-out antes, fade-in ao entrar. */
+.fase-sobre,
+.fase-galeria {
+  animation: aboutIn .45s ease
+}
+
+.sobre-texto.saindo .fase-sobre,
+.sobre-texto.saindo .fase-galeria {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity .4s ease, transform .4s ease
+}
+
+.voltar-sobre {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 8px 14px;
+  border: 1px solid rgba(176, 161, 146, .3);
+  border-radius: 999px;
+  background: transparent;
+  color: #b0a192;
+  font: inherit;
+  font-size: .8rem;
+  cursor: pointer;
+  transition: .25s ease
+}
+
+/* Aparece na categoria Propósito; fica logo abaixo do seletor. */
+.ir-galeria {
+  align-self: flex-start;
+  margin-top: -12px;
+  animation: aboutIn .45s ease
+}
+
+.voltar-sobre span {
+  color: #f3020a
+}
+
+.voltar-sobre:hover,
+.voltar-sobre:focus-visible {
+  color: #f5efeb;
+  border-color: #f3020a;
+  outline: none
 }
 
 .section-tag {
@@ -191,10 +238,6 @@
   justify-content: center
 }
 
-/* Avatar 3D em cima do carrossel. */
-.sobre-avatar {
-  margin-bottom: -24px
-}
 
 .carousel-wrapper {
   display: flex;
@@ -307,6 +350,137 @@
   display: none
 }
 
+
+/* Botão do tour guiado pelo avatar, no rodapé da seção. */
+.tour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 48px
+}
+
+.tour-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 26px;
+  border: 1px solid #b70617;
+  border-radius: 999px;
+  background: rgba(183, 6, 23, .2);
+  color: #f5efeb;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 600;
+  letter-spacing: .5px;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(243, 2, 10, .17);
+  transition: .25s ease
+}
+
+.tour-btn svg {
+  color: #f3020a;
+  transition: color .25s ease
+}
+
+.tour-btn:hover,
+.tour-btn:focus-visible {
+  background: #f3020a;
+  border-color: #f3020a;
+  outline: none
+}
+
+.tour-btn:hover svg,
+.tour-btn:focus-visible svg {
+  color: #fff
+}
+
+.tour-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px
+}
+
+/* "Parar tour": mais discreto que o "Pausar/Continuar". */
+.tour-btn.secundario {
+  background: transparent;
+  border-color: rgba(176, 161, 146, .45);
+  box-shadow: none;
+  font-weight: 500
+}
+
+.tour-btn.secundario:not(:hover):not(:focus-visible) svg {
+  color: #b0a192
+}
+
+/* Fala sobre a seção toda: acende a aba e o título da seção; o texto fica todo à mostra. */
+.category-content h3,
+.category-selector button {
+  transition: color .35s ease, background .35s ease, text-shadow .35s ease, box-shadow .35s ease, border-color .35s ease
+}
+
+.category-content h3.falando {
+  color: #fff;
+  text-shadow: 0 0 22px rgba(243, 2, 10, .45)
+}
+
+.category-selector button.falando {
+  border-color: #f3020a;
+  box-shadow: 0 0 0 3px rgba(243, 2, 10, .18), 0 6px 18px rgba(243, 2, 10, .25)
+}
+
+.tour-dica {
+  margin: 0;
+  color: #86796f;
+  font-size: .78rem;
+  text-align: center
+}
+
+/* Tour: o lado esquerdo acompanha a fala do avatar.
+   O que está sendo falado fica em destaque; o resto fica apagado. */
+.category-content {
+  position: relative /* referência para rolar até o parágrafo falado */
+}
+
+.section-title,
+.category-content p,
+.ir-galeria {
+  transition: opacity .35s ease, color .35s ease, border-color .35s ease, padding .35s ease, box-shadow .35s ease
+}
+
+.category-content p {
+  border-left: 2px solid transparent
+}
+
+.fase-sobre.narrando .section-title,
+.fase-sobre.narrando .category-content p {
+  opacity: .35
+}
+
+.fase-sobre.narrando .category-content p {
+  padding-left: 12px
+}
+
+.fase-sobre.narrando .section-title.falando,
+.fase-sobre.narrando .category-content p.falando {
+  opacity: 1
+}
+
+.fase-sobre.narrando .section-title.falando span {
+  text-shadow: 0 0 28px rgba(243, 2, 10, .45)
+}
+
+.fase-sobre.narrando .category-content p.falando {
+  color: #f5efeb;
+  border-left-color: #f3020a
+}
+
+.fase-sobre.narrando .ir-galeria.falando {
+  color: #f5efeb;
+  border-color: #f3020a;
+  box-shadow: 0 0 0 4px rgba(243, 2, 10, .15), 0 8px 22px rgba(243, 2, 10, .25)
+}
 @keyframes aboutIn {
   from {
     opacity: 0;
@@ -394,6 +568,8 @@
 @media(prefers-reduced-motion:reduce) {
 
   .category-content,
+  .fase-sobre,
+  .fase-galeria,
   .carousel-slides,
   .carousel-container {
     animation: none;

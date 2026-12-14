@@ -1,4 +1,6 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Avatar, type Gesto } from '../../shared/avatar/avatar';
+import { type FalaRoteiro, RoteiroAvatarService } from '../../core/services/roteiro-avatar.service';
 
 interface CarouselItem {
   image: string;
@@ -19,7 +21,7 @@ interface AboutCategory {
   templateUrl: './sobre-mim.html',
   styleUrl: './sobre-mim.css',
 })
-export class SobreMim implements OnInit, OnDestroy {
+export class SobreMim implements OnDestroy {
   currentSlide = 0;
   private touchStartX = 0;
   private touchStartY = 0;
@@ -62,40 +64,265 @@ export class SobreMim implements OnInit, OnDestroy {
     return this.categories.find(category => category.id === this.selectedCategory) ?? this.categories[0];
   }
 
-  constructor(private cdr: ChangeDetectorRef) {}
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private roteiroService: RoteiroAvatarService,
+  ) {}
 
-  private intervalId?: number;
+  /** O avatar que apresenta a seção (narra o roteiro durante o tour). */
+  @ViewChild(Avatar) private avatar?: Avatar;
 
-  ngOnInit(): void {
-    this.startCarousel();
+  /** 'sobre' mostra o texto com as categorias; 'galeria' mostra o carrossel de fotos. */
+  fase: 'sobre' | 'galeria' = 'sobre';
+  /** true durante o fade-out entre uma fase e outra. */
+  trocandoFase = false;
+  /** true enquanto o avatar está apresentando a seção. */
+  tourAtivo = false;
+  /** true se o roteiro não pôde ser carregado. */
+  erroTour = false;
+  /** true quando a pessoa pausou o tour para ler com calma. */
+  tourPausado = false;
+  /**
+   * O que o avatar está falando agora, para destacar no lado esquerdo:
+   * o título (abertura), a seção inteira (aba + título, texto todo à mostra),
+   * um parágrafo da seção ou o botão "Ver minhas fotos" (transição).
+   */
+  destaque: 'titulo' | 'secao' | 'paragrafo' | 'ver-fotos' | null = null;
+  /** Índice do parágrafo destacado quando destaque === 'paragrafo'. */
+  paragrafoFalado = -1;
+
+  @ViewChild('conteudoCategoria') private conteudoCategoria?: ElementRef<HTMLElement>;
+
+  /** Duração (ms) do fade-out da troca de fase (igual ao CSS). */
+  private readonly tempoTransicao = 400;
+  private transicaoId?: number;
+  private fimTransicao?: () => void;
+  /** Muda a cada tour iniciado/parado; um tour antigo para quando o número não bate mais. */
+  private execucaoTour = 0;
+  /** Libera o tour quando a pessoa clica em "Continuar". */
+  private liberarPausa?: () => void;
+
+  /** Enquanto true, o texto que não está sendo falado fica apagado. */
+  get esmaecerTexto(): boolean {
+    return this.tourAtivo && !this.tourPausado && (this.destaque === 'titulo' || this.destaque === 'paragrafo' || this.destaque === 'ver-fotos');
   }
 
   ngOnDestroy(): void {
-    this.stopCarousel();
+    this.execucaoTour++;
+    this.liberarPausa?.();
+    if (this.transicaoId !== undefined) clearTimeout(this.transicaoId);
+    this.fimTransicao?.();
   }
 
-  private startCarousel(): void {
-    this.stopCarousel();
-
-    this.intervalId = window.setInterval(() => {
-      this.nextSlide();
-      this.cdr.detectChanges();
-    }, 6000);
-  }
-
-  private stopCarousel(): void {
-    if (this.intervalId) {
-      clearInterval(this.intervalId);
-      this.intervalId = undefined;
+  /** Botão "Iniciar tour" / "Parar tour". */
+  alternarTour(): void {
+    if (this.tourAtivo) {
+      this.pararTour();
+    } else {
+      // Ainda dentro do clique: libera o áudio no navegador antes de carregar o roteiro.
+      this.avatar?.prepararAudio();
+      void this.iniciarTour();
     }
   }
 
-  pauseCarousel(): void {
-    this.stopCarousel();
+  /**
+   * Botão "Pausar" / "Continuar". Pausar cala o avatar na hora; ao continuar,
+   * ele repete a fala interrompida e segue o roteiro.
+   */
+  alternarPausa(): void {
+    if (!this.tourAtivo) return;
+    if (this.tourPausado) {
+      this.tourPausado = false;
+      this.avatar?.prepararAudio(); // garante o áudio liberado depois de um tempo parado
+      this.liberarPausa?.();
+      this.liberarPausa = undefined;
+    } else {
+      this.tourPausado = true;
+      this.avatar?.encerrarNarracao();
+    }
+    this.cdr.detectChanges();
   }
 
-  resumeCarousel(): void {
-    this.startCarousel();
+  private aguardarContinuar(): Promise<void> {
+    if (!this.tourPausado) return Promise.resolve();
+    return new Promise(resolve => (this.liberarPausa = resolve));
+  }
+
+  /**
+   * O avatar apresenta a seção: abertura, cada categoria (o texto da esquerda acompanha
+   * a fala), a galeria foto a foto e o encerramento. Cada passo espera a fala terminar.
+   */
+  private async iniciarTour(): Promise<void> {
+    const execucao = ++this.execucaoTour;
+    const ativo = () => execucao === this.execucaoTour;
+    this.tourAtivo = true;
+    this.erroTour = false;
+    this.cdr.detectChanges();
+
+    try {
+      const roteiro = await this.roteiroService.carregar();
+      if (!ativo()) return;
+
+      if (this.fase !== 'sobre') await this.trocarFase('sobre');
+      if (!ativo()) return;
+      this.mostrarCategoria(this.categories[0].id);
+
+      // Abertura: destaca "Prazer, eu sou Gabriel".
+      this.destacar('titulo');
+      await this.narrar(roteiro.etapas['abertura'], ativo, 'acenar');
+
+      // Em cada seção: fala com [n] destaca aquele parágrafo; sem [n], destaca a seção toda.
+      for (const categoria of this.categories) {
+        if (!ativo()) return;
+        this.mostrarCategoria(categoria.id);
+        const total = categoria.paragraphs.length;
+        await this.narrar(roteiro.etapas[categoria.id], ativo, 'concordar', fala =>
+          fala.paragrafo === undefined
+            ? this.destacarSecao()
+            : this.destacarParagrafo(Math.min(fala.paragrafo, total - 1)),
+        );
+      }
+
+      // Transição: destaca o botão "Ver minhas fotos" e então troca para a galeria.
+      this.destacar('ver-fotos');
+      await this.narrar(roteiro.etapas['transicao-galeria'], ativo, 'comemorar');
+      if (!ativo()) return;
+      this.destacar(null);
+      await this.trocarFase('galeria');
+
+      for (let i = 0; i < this.carouselItems.length; i++) {
+        if (!ativo()) return;
+        this.currentSlide = i;
+        this.cdr.detectChanges();
+        await this.narrar(roteiro.fotos[this.nomeDaFoto(this.carouselItems[i])], ativo, 'inclinar');
+      }
+
+      await this.narrar(roteiro.etapas['encerramento'], ativo, 'acenar');
+    } catch (erro) {
+      console.error('Não foi possível carregar o roteiro do avatar', erro);
+      if (ativo()) this.erroTour = true;
+    } finally {
+      if (ativo()) {
+        this.tourAtivo = false;
+        this.tourPausado = false;
+        this.destaque = null;
+        this.avatar?.encerrarNarracao();
+        this.cdr.detectChanges();
+      }
+    }
+  }
+
+  /** Encerra o tour (botão "Parar tour" ou quando a pessoa mexe na seção). */
+  private pararTour(): void {
+    if (!this.tourAtivo) return;
+    this.execucaoTour++;
+    this.tourAtivo = false;
+    this.tourPausado = false;
+    this.liberarPausa?.(); // solta o tour se estava esperando o "Continuar"; ele vê que acabou e sai
+    this.liberarPausa = undefined;
+    this.destaque = null;
+    this.avatar?.encerrarNarracao();
+    this.cdr.detectChanges();
+  }
+
+  /**
+   * O avatar fala cada trecho em sequência; o primeiro trecho vem com um gesto.
+   * antesDeFalar roda logo antes de cada fala (usado para sincronizar o lado esquerdo).
+   */
+  private async narrar(
+    falas: FalaRoteiro[] | undefined,
+    ativo: () => boolean,
+    gesto?: Gesto,
+    antesDeFalar?: (fala: FalaRoteiro, indice: number) => void,
+  ): Promise<void> {
+    if (!falas?.length || !this.avatar) return;
+    for (let i = 0; i < falas.length; ) {
+      await this.aguardarContinuar();
+      if (!ativo()) return;
+      antesDeFalar?.(falas[i], i);
+      await this.avatar.narrar(falas[i].texto, i === 0 ? gesto : undefined, falas[i].audio);
+      // Se a fala foi cortada pela pausa, ela é repetida quando a pessoa continuar.
+      if (!this.tourPausado) i++;
+    }
+  }
+
+  private mostrarCategoria(id: string): void {
+    this.selectedCategory = id;
+    this.paragrafoFalado = -1;
+    this.cdr.detectChanges();
+    this.conteudoCategoria?.nativeElement.scrollTo({ top: 0 });
+  }
+
+  private destacar(destaque: 'titulo' | 'ver-fotos' | null): void {
+    this.destaque = destaque;
+    this.paragrafoFalado = -1;
+    this.cdr.detectChanges();
+  }
+
+  /** A fala é sobre a seção toda: destaca a aba e o título e volta o texto para o começo. */
+  private destacarSecao(): void {
+    this.destaque = 'secao';
+    this.paragrafoFalado = -1;
+    this.cdr.detectChanges();
+    this.conteudoCategoria?.nativeElement.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /** Destaca o parágrafo que o avatar está comentando e rola a caixa de texto até ele. */
+  private destacarParagrafo(indice: number): void {
+    this.destaque = 'paragrafo';
+    this.paragrafoFalado = indice;
+    this.cdr.detectChanges();
+
+    const caixa = this.conteudoCategoria?.nativeElement;
+    const paragrafo = caixa?.querySelectorAll<HTMLElement>('p')[indice];
+    if (caixa && paragrafo) {
+      caixa.scrollTo({ top: Math.max(0, paragrafo.offsetTop - 8), behavior: 'smooth' });
+    }
+  }
+
+  /** 'img-sobre-mim-carrossel/foto_1.png' → 'foto_1' (chave da foto no roteiro). */
+  private nomeDaFoto(item: CarouselItem): string {
+    return (item.image.split('/').pop() ?? '').replace(/\.[^.]+$/, '');
+  }
+
+  /** Faz o fade-out e troca de fase. Resolve quando a nova fase já está na tela. */
+  private trocarFase(novaFase: 'sobre' | 'galeria'): Promise<void> {
+    if (this.trocandoFase) return Promise.resolve();
+
+    this.trocandoFase = true;
+    this.cdr.detectChanges();
+
+    return new Promise<void>(resolve => {
+      this.fimTransicao = resolve;
+      this.transicaoId = window.setTimeout(() => {
+        this.transicaoId = undefined;
+        this.fimTransicao = undefined;
+        this.fase = novaFase;
+        if (novaFase === 'galeria') {
+          this.currentSlide = 0;
+        } else {
+          this.selectedCategory = this.categories[0].id;
+        }
+        this.trocandoFase = false;
+        this.cdr.detectChanges();
+        resolve();
+      }, this.tempoTransicao);
+    });
+  }
+
+  irParaGaleria(): void {
+    this.pararTour();
+    void this.trocarFase('galeria');
+  }
+
+  voltarAoSobre(): void {
+    this.pararTour();
+    void this.trocarFase('sobre');
+  }
+
+  /** Quando a pessoa mexe nas categorias ou no carrossel, o tour para e ela assume o controle. */
+  private interagiu(): void {
+    this.pararTour();
   }
 
   carouselItems: CarouselItem[] = [
@@ -123,18 +350,22 @@ export class SobreMim implements OnInit, OnDestroy {
 
   nextSlide(): void {
     this.currentSlide = (this.currentSlide + 1) % this.carouselItems.length;
+    this.interagiu();
   }
 
   prevSlide(): void {
     this.currentSlide = this.currentSlide === 0 ? this.carouselItems.length - 1 : this.currentSlide - 1;
+    this.interagiu();
   }
 
   goToSlide(index: number): void {
     this.currentSlide = index;
+    this.interagiu();
   }
 
   selectCategory(categoryId: string): void {
     this.selectedCategory = categoryId;
+    this.interagiu();
   }
 
   onCategoryKeydown(event: KeyboardEvent, index: number): void {
@@ -155,7 +386,6 @@ export class SobreMim implements OnInit, OnDestroy {
 
     this.touchStartX = event.touches[0].clientX;
     this.touchStartY = event.touches[0].clientY;
-    this.pauseCarousel();
   }
 
   onTouchEnd(event: TouchEvent): void {
@@ -168,12 +398,6 @@ export class SobreMim implements OnInit, OnDestroy {
     if (Math.abs(distanceX) >= minimumSwipeDistance && Math.abs(distanceX) > Math.abs(distanceY)) {
       distanceX < 0 ? this.nextSlide() : this.prevSlide();
     }
-
-    this.resumeCarousel();
-  }
-
-  onTouchCancel(): void {
-    if (this.isMobileViewport()) this.resumeCarousel();
   }
 
   private isMobileViewport(): boolean {

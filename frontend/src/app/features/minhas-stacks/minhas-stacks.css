@@ -123,7 +123,6 @@
 .holo-card {
   border: 2px solid #ff5825;
   box-shadow: 0 20px 42px rgba(20, 5, 10, .42), 0 0 12px rgba(255, 88, 37, .38), inset 0 1px 0 rgba(255, 255, 255, .25);
-  animation: ledPulse 2.8s ease-in-out infinite;
 }
 
 .holo-card:hover {

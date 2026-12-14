@@ -1,34 +1,39 @@
 <section class="sobre" id="sobre">
   <div class="container">
     <div class="sobre-content">
-      <div class="sobre-texto animate-fade-in-up delay-1">
+      <!-- Sem animação própria: durante o tour, quem conduz esta coluna é o avatar. -->
+      <div class="sobre-texto" [class.saindo]="trocandoFase">
         <span class="section-tag">SOBRE MIM</span>
-        <h2 class="section-title">Prazer, eu sou <br> <span>Gabriel</span></h2>
-        <div class="category-content" aria-live="polite">
-          <h3>{{ activeCategory.title }}</h3>
-          <p *ngFor="let paragraph of activeCategory.paragraphs">{{ paragraph }}</p>
-        </div>
-        <div class="category-selector" role="tablist" aria-label="Aspectos sobre Gabriel">
-          <button *ngFor="let category of categories; let i = index"
-            type="button" role="tab" [attr.aria-selected]="category.id === selectedCategory"
-            [attr.tabindex]="category.id === selectedCategory ? 0 : -1"
-            [class.active]="category.id === selectedCategory"
-            (click)="selectCategory(category.id)" (keydown)="onCategoryKeydown($event, i)">
-            <span class="category-icon" aria-hidden="true">{{ category.icon }}</span>
-            <span>{{ category.label }}</span>
+
+        <div class="fase-sobre" *ngIf="fase === 'sobre'" [class.narrando]="esmaecerTexto">
+          <h2 class="section-title" [class.falando]="destaque === 'titulo'">Prazer, eu sou <br> <span>Gabriel</span></h2>
+          <div class="category-content" #conteudoCategoria aria-live="polite">
+            <h3 [class.falando]="destaque === 'secao'">{{ activeCategory.title }}</h3>
+            <p *ngFor="let paragraph of activeCategory.paragraphs; let i = index"
+              [class.falando]="destaque === 'paragrafo' && paragrafoFalado === i">{{ paragraph }}</p>
+          </div>
+          <div class="category-selector" role="tablist" aria-label="Aspectos sobre Gabriel">
+            <button *ngFor="let category of categories; let i = index"
+              type="button" role="tab" [attr.aria-selected]="category.id === selectedCategory"
+              [attr.tabindex]="category.id === selectedCategory ? 0 : -1"
+              [class.active]="category.id === selectedCategory"
+              [class.falando]="destaque === 'secao' && category.id === selectedCategory"
+              (click)="selectCategory(category.id)" (keydown)="onCategoryKeydown($event, i)">
+              <span class="category-icon" aria-hidden="true">{{ category.icon }}</span>
+              <span>{{ category.label }}</span>
+            </button>
+          </div>
+          <button type="button" class="voltar-sobre ir-galeria" *ngIf="selectedCategory === 'proposito'"
+            [class.falando]="destaque === 'ver-fotos'" (click)="irParaGaleria()">
+            Ver minhas fotos <span aria-hidden="true">→</span>
           </button>
         </div>
-      </div>
-      <div class="sobre-image animate-fade-in-up delay-2">
-        <app-avatar class="sobre-avatar" modelUrl="/avatar.vrm"></app-avatar>
-        <div class="carousel-wrapper">
+
+        <div class="fase-galeria carousel-wrapper" *ngIf="fase === 'galeria'">
           <div
             class="carousel-container"
-            (mouseenter)="pauseCarousel()"
-            (mouseleave)="resumeCarousel()"
             (touchstart)="onTouchStart($event)"
             (touchend)="onTouchEnd($event)"
-            (touchcancel)="onTouchCancel()"
           >
             <div class="carousel-slides" [style.transform]="'translateX(-' + (currentSlide * 100) + '%)'">
               <div class="carousel-slide" *ngFor="let item of carouselItems">
@@ -39,7 +44,7 @@
             <button class="carousel-btn prev" (click)="prevSlide()" aria-label="Anterior">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
-            <button class="carousel-btn next" (click)="nextSlide()" aria-label="Proximo">
+            <button class="carousel-btn next" (click)="nextSlide()" aria-label="Próximo">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
           </div>
@@ -56,8 +61,39 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4M3 12h18"/></svg>
             Arraste para ver mais fotos
           </p>
+          <button type="button" class="voltar-sobre" (click)="voltarAoSobre()">
+            <span aria-hidden="true">←</span> Voltar para o Sobre mim
+          </button>
         </div>
       </div>
+
+      <div class="sobre-image animate-fade-in-up delay-2">
+        <app-avatar class="sobre-avatar" modelUrl="/gato-vinyl.vrm"></app-avatar>
+      </div>
+    </div>
+
+    <div class="tour">
+      <div class="tour-botoes">
+        <!-- Antes do tour: só "Iniciar tour". Durante: "Pausar/Continuar" e "Parar tour". -->
+        <button type="button" class="tour-btn" *ngIf="!tourAtivo" (click)="alternarTour()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          Iniciar tour
+        </button>
+
+        <button type="button" class="tour-btn" *ngIf="tourAtivo" [attr.aria-pressed]="tourPausado" (click)="alternarPausa()">
+          <svg *ngIf="!tourPausado" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+          <svg *ngIf="tourPausado" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          {{ tourPausado ? 'Continuar' : 'Pausar' }}
+        </button>
+
+        <button type="button" class="tour-btn secundario" *ngIf="tourAtivo" (click)="alternarTour()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>
+          Parar tour
+        </button>
+      </div>
+      <p class="tour-dica" *ngIf="!tourAtivo && !erroTour">Deixe o assistente te apresentar o Gabriel (com áudio 🔊)</p>
+      <p class="tour-dica" *ngIf="tourPausado">Tour pausado. Leia com calma e clique em Continuar quando quiser.</p>
+      <p class="tour-dica" *ngIf="erroTour">Não foi possível carregar o tour agora. Tente de novo mais tarde.</p>
     </div>
   </div>
 </section>
